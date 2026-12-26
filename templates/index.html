@@ -49,6 +49,7 @@ p {
 .search-box {
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 10px;
     flex-wrap: wrap;
 }
@@ -70,6 +71,30 @@ button {
     background: #e6b84c;
     color: black;
     font-weight: bold;
+    cursor: pointer;
+}
+
+.voice-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid #e6b84c;
+    background: #171717;
+    color: #e6b84c;
+    font-size: 21px;
+    border-radius: 50%;
+}
+
+.voice-btn.listening {
+    background: #e6b84c;
+    color: black;
+    box-shadow: 0 0 15px #e6b84c;
+}
+
+#voiceStatus {
+    margin-top: 15px;
+    color: #e6b84c;
+    font-size: 14px;
 }
 
 #result {
@@ -129,7 +154,12 @@ footer {
         placeholder="Enter movie name...">
 
         <button onclick="searchMovie()">SEARCH</button>
+
+        <button class="voice-btn" id="voiceBtn"
+        onclick="startVoiceSearch()" title="Voice Search">🎙️</button>
     </div>
+
+    <div id="voiceStatus">Tap microphone to search by voice</div>
 </section>
 
 <div id="result"></div>
@@ -140,8 +170,6 @@ footer {
 
 <script>
 async function searchMovie() {
-  alert("SEARCH BUTTON WORKING!");
-
     const title = document.getElementById("movieInput").value.trim();
     const result = document.getElementById("result");
 
@@ -184,6 +212,55 @@ async function searchMovie() {
     } catch (error) {
         result.innerHTML = "Something went wrong. Try again!";
     }
+}
+
+// VOICE SEARCH
+function startVoiceSearch() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    const status = document.getElementById("voiceStatus");
+    const voiceBtn = document.getElementById("voiceBtn");
+
+    if (!SpeechRecognition) {
+        status.innerText =
+            "Voice search is not supported in this browser.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        status.innerText = "🎙️ Listening... Speak movie name!";
+        voiceBtn.classList.add("listening");
+    };
+
+    recognition.onresult = function(event) {
+        const movieName =
+            event.results[0][0].transcript;
+
+        document.getElementById("movieInput").value = movieName;
+
+        status.innerText = "Recognized: " + movieName;
+
+        searchMovie();
+    };
+
+    recognition.onerror = function() {
+        status.innerText =
+            "Voice recognition failed. Please try again.";
+    };
+
+    recognition.onend = function() {
+        voiceBtn.classList.remove("listening");
+    };
+
+    recognition.start();
 }
 </script>
 
