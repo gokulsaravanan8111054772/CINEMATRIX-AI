@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINEMATRIX AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 22px 7%;
+    background: #111;
+    border-bottom: 1px solid #333;
+    color: #e6b84c;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.hero {
+    text-align: center;
+    padding: 65px 15px;
+}
+
+h1 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+h1 span {
+    color: #e6b84c;
+}
+
+p {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input {
+    width: 65%;
+    max-width: 400px;
+    padding: 14px;
+    border: 1px solid #e6b84c;
+    border-radius: 25px;
+    background: #171717;
+    color: white;
+}
+
+button {
+    padding: 14px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #e6b84c;
+    color: black;
+    font-weight: bold;
+}
+
+#result {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.movie {
+    background: #171717;
+    border: 1px solid #444;
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.movie img {
+    width: 180px;
+    max-width: 100%;
+    border-radius: 10px;
+}
+
+.movie-info {
+    flex: 1;
+    min-width: 180px;
+}
+
+.movie-info h2 {
+    color: #e6b84c;
+    margin-bottom: 15px;
+}
+
+.movie-info p {
+    margin-bottom: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎬 CINEMATRIX AI</header>
+
+<section class="hero">
+    <h1>Discover Your <span>Next Movie</span></h1>
+    <p>Search movies and explore their details.</p>
+
+    <div class="search-box">
+        <input id="movieInput" type="text"
+        placeholder="Enter movie name...">
+
+        <button onclick="searchMovie()">SEARCH</button>
+    </div>
+</section>
+
+<div id="result"></div>
+
+<footer>
+    CINEMATRIX AI © 2026 | Movie Review System
+</footer>
+
+<script>
+async function searchMovie() {
+  alert("SEARCH BUTTON WORKING!");
+
+    const title = document.getElementById("movieInput").value.trim();
+    const result = document.getElementById("result");
+
+    if (!title) {
+        result.innerHTML = "Please enter a movie name.";
+        return;
+    }
+
+    result.innerHTML = "Searching movie...";
+
+    try {
+        const response = await fetch(
+            `/search?title=${encodeURIComponent(title)}`
+        );
+
+        const data = await response.json();
+
+        if (data.Response === "False") {
+            result.innerHTML = "Movie not found!";
+            return;
+        }
+
+        result.innerHTML = `
+            <div class="movie">
+                <img src="${data.Poster !== "N/A" ? data.Poster : ""}"
+                     alt="Movie Poster">
+
+                <div class="movie-info">
+                    <h2>${data.Title}</h2>
+                    <p><b>Year:</b> ${data.Year}</p>
+                    <p><b>Genre:</b> ${data.Genre}</p>
+                    <p><b>Director:</b> ${data.Director}</p>
+                    <p><b>Actors:</b> ${data.Actors}</p>
+                    <p><b>IMDb Rating:</b> ⭐ ${data.imdbRating}</p>
+                    <p>${data.Plot}</p>
+                </div>
+            </div>
+        `;
+
+    } catch (error) {
+        result.innerHTML = "Something went wrong. Try again!";
+    }
+}
+</script>
+
+</body>
+</html>
